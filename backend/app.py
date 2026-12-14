@@ -27,7 +27,7 @@ ALLOWED_ORIGIN = "https://hizbullaj.github.io"
 def add_cors_headers(response):
     origin = request.headers.get("Origin")
 
-    if origin == ALLOWED_ORIGIN:
+    if origin in (ALLOWED_ORIGIN, "http://localhost:4200"):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Headers"] = "Content-Type"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"

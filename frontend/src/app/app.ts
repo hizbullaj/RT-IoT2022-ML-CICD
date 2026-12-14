@@ -24,7 +24,7 @@ interface PredictionResult {
 })
 export class App implements OnInit {
 private readonly apiBaseUrl =
-  'https://rt-iot2022-ml-cicd.onrender.com';
+  location.hostname === 'localhost' ? 'http://localhost:5000' : 'https://rt-iot2022-ml-cicd.onrender.com';
   apiOnline = false;
   loading = false;
   errorMessage = '';
