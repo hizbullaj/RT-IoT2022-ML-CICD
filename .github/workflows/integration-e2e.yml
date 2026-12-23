@@ -1,0 +1,31 @@
+name: integration-e2e
+# Quality gate: builds all containers and checks the whole chain UI -> PHP -> Flask.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build
+      - name: PHP API health (talks to Flask)
+        run: curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8080/health
+      - name: Angular site is served
+        run: curl --fail --retry 10 --retry-delay 3 --retry-all-errors http://localhost/
+      - name: Health through nginx proxy (UI -> PHP -> Flask)
+        run: curl --fail http://localhost/api/health
+      - name: Prediction through the full chain
+        run: |
+          curl --fail -X POST -H 'Content-Type: application/json' \
+            --data @backend/test_payload.json http://localhost/api/predict
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()

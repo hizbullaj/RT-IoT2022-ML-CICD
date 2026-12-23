@@ -23,8 +23,9 @@ interface PredictionResult {
   styleUrl: './app.css'
 })
 export class App implements OnInit {
+// GitHub Pages build talks to the Render API; Docker/EC2/local build talks to the PHP API through /api
 private readonly apiBaseUrl =
-  location.hostname === 'localhost' ? 'http://localhost:5000' : 'https://rt-iot2022-ml-cicd.onrender.com';
+  location.hostname.endsWith('github.io') ? 'https://rt-iot2022-ml-cicd.onrender.com' : '/api';
   apiOnline = false;
   loading = false;
   errorMessage = '';
