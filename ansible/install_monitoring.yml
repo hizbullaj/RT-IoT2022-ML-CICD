@@ -1,0 +1,39 @@
+---
+- name: Install and verify monitoring tools on the EC2 host
+  hosts: monitoring
+  become: true
+  tasks:
+    - name: Update apt cache (only if older than 1 hour)
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install monitoring packages
+      ansible.builtin.apt:
+        name:
+          - htop
+          - net-tools
+          - prometheus-node-exporter
+        state: present
+
+    - name: Make sure node exporter is enabled and running
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+
+    - name: Verify packages are installed
+      ansible.builtin.command: dpkg -s {{ item }}
+      loop: [htop, net-tools, prometheus-node-exporter]
+      register: pkg_check
+      changed_when: false
+
+    - name: Verify node exporter answers on port 9100
+      ansible.builtin.uri:
+        url: http://localhost:9100/metrics
+        return_content: false
+        status_code: 200
+
+    - name: Report
+      ansible.builtin.debug:
+        msg: "All monitoring packages installed; node exporter is serving metrics on :9100"
